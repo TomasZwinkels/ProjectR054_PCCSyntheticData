@@ -1,0 +1,4 @@
+"parliament_id";"leg_period_start";"leg_period_end";"level";"country_abb";"region_abb";"leg_period";"assembly_name";"assembly_abb";"previous_parliament";"next_parliament";"parliament_size"
+"SJ_NT-SA_2010";"15jan2010";"14jan2014";"NT";"SJ";;1;"Supreme Assembly";"SA";;"SJ_NT-SA_2014";100
+"SJ_NT-SA_2014";"15jan2014";"14jan2018";"NT";"SJ";;2;"Supreme Assembly";"SA";"SJ_NT-SA_2010";"SJ_NT-SA_2018";100
+"SJ_NT-SA_2018";"15jan2018";"14jan2022";"NT";"SJ";;3;"Supreme Assembly";"SA";"SJ_NT-SA_2014";;100

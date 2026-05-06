@@ -1,6 +1,6 @@
 # === Synthetic data configuration ===
 # Set the case name here. All scripts source this file.
-CASE <- "equal_dropout_partial_replacement"  # Options: "all_replaced", "all_replaced_simplegrowth", "female_dropout_no_replacement", "equal_dropout_no_replacement", "female_dropout_partial_replacement", "equal_dropout_partial_replacement"
+CASE <- "equal_dropout_full_replacement"  # Options: "all_replaced", "all_replaced_simplegrowth", "female_dropout_no_replacement", "equal_dropout_no_replacement", "female_dropout_partial_replacement", "equal_dropout_partial_replacement"
 
 # --- Case definitions ---
 case_settings <- list(
@@ -63,6 +63,16 @@ case_settings <- list(
     n_male_dropouts = 30L,
     n_replacements_female = 15L,
     n_replacements_male = 15L
+  ),
+  equal_dropout_full_replacement = list(
+    output_case = "case_equal_dropout_full_replacement",
+    generate_parl_assignments = FALSE,
+    use_parl_assignments_from_poli = FALSE,
+    pct_female_by_group = NULL,
+    n_female_dropouts = 30L,
+    n_male_dropouts = 30L,
+    n_replacements_female = 30L,
+    n_replacements_male = 30L
   )
 )
 
