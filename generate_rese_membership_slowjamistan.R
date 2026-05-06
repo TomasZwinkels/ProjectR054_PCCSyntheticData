@@ -10,6 +10,8 @@ setwd("/home/tomas/projects/pcc-synthetic-data")
 #   GENERATE_PARL_ASSIGNMENTS        - whether POLI gets a parl_group column
 #   USE_PARL_ASSIGNMENTS_FROM_POLI   - whether RESE reads parl_group from POLI
 #   pct_female_by_group              - gender ratio per parliament group
+#   N_FEMALE_DROPOUTS                - number of women who drop out per term
+#   REPLACE_DROPOUTS                 - whether dropouts are replaced
 source("config.R")
 output_dir <- file.path(getwd(), "output", output_case)
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
@@ -58,6 +60,27 @@ df <- data.frame(
   stringsAsFactors = FALSE,
   check.names = FALSE
 )
+
+# Apply mid-term female dropouts if configured
+if (!is.null(N_FEMALE_DROPOUTS) && N_FEMALE_DROPOUTS > 0L) {
+  start_dates <- as.Date(df$res_entry_start, format = "%d%b%Y")
+  end_dates <- as.Date(df$res_entry_end, format = "%d%b%Y")
+
+  for (p in seq_len(nrow(parl))) {
+    pid <- parl$parliament_id[p]
+    women_in_parl <- which(
+      df$parliament_id == pid & poli$gender == "f"
+    )
+    dropouts <- sample(women_in_parl, N_FEMALE_DROPOUTS)
+    for (i in dropouts) {
+      dropout_day <- start_dates[i] +
+        sample.int(as.integer(end_dates[i] - start_dates[i]) - 1L, 1L)
+      df$res_entry_end[i] <- format_pcc_date(dropout_day)
+    }
+  }
+  message("Applied ", N_FEMALE_DROPOUTS,
+          " female dropouts per term (", nrow(parl), " terms)")
+}
 
 out_file <- file.path(output_dir, "RESE_membership_slowjamistan.csv")
 write.table(

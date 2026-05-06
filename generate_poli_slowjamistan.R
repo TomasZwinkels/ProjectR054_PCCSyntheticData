@@ -10,6 +10,8 @@ setwd("/home/tomas/projects/pcc-synthetic-data")
 #   GENERATE_PARL_ASSIGNMENTS        - whether POLI gets a parl_group column
 #   USE_PARL_ASSIGNMENTS_FROM_POLI   - whether RESE reads parl_group from POLI
 #   pct_female_by_group              - gender ratio per parliament group
+#   N_FEMALE_DROPOUTS                - number of women who drop out per term
+#   REPLACE_DROPOUTS                 - whether dropouts are replaced
 source("config.R")
 output_dir <- file.path(getwd(), "output", output_case)
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
@@ -90,7 +92,10 @@ if (GENERATE_PARL_ASSIGNMENTS) {
   gender_vec <- gender_by_group[shuffle_idx]
   parl_group_vec <- parl_group[shuffle_idx]
 } else {
-  gender_vec <- sample(rep(genders, each = n / 2L))
+  group_size <- n / 3L
+  gender_vec <- unlist(lapply(1:3, function(g) {
+    sample(rep(genders, each = group_size / 2L))
+  }))
   parl_group_vec <- NULL
 }
 
