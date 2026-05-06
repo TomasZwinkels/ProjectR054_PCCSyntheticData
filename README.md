@@ -28,6 +28,7 @@ Each case writes to its own subfolder under `output/`.
 | `"female_dropout_no_replacement"` | `case_female_dropout_no_replacement` | 25 women per term drop out at a random day mid-term, no replacements |
 | `"equal_dropout_no_replacement"` | `case_equal_dropout_no_replacement` | 25 women and 25 men per term drop out at a random day mid-term, no replacements |
 | `"female_dropout_partial_replacement"` | `case_female_dropout_partial_replacement` | 40 women drop out, 20 randomly replaced (10f + 10m), 20 unfilled |
+| `"equal_dropout_partial_replacement"` | `case_equal_dropout_partial_replacement` | 30f + 30m drop out, 15f + 15m replaced (same-gender), 30 unfilled |
 
 ### Settings derived per case
 
@@ -38,6 +39,7 @@ Each case writes to its own subfolder under `output/`.
 | `"female_dropout_no_replacement"` | `FALSE` | `FALSE` | n/a | `25` | n/a | n/a | n/a |
 | `"equal_dropout_no_replacement"` | `FALSE` | `FALSE` | n/a | `25` | `25` | n/a | n/a |
 | `"female_dropout_partial_replacement"` | `FALSE` | `FALSE` | n/a | `40` | n/a | `10` | `10` |
+| `"equal_dropout_partial_replacement"` | `FALSE` | `FALSE` | n/a | `30` | `30` | `15` | `15` |
 
 - `GENERATE_PARL_ASSIGNMENTS`: when `TRUE`, POLI gets a `parl_group` column (1/2/3) with gender counts per group matching `pct_female_by_group`.
 - `USE_PARL_ASSIGNMENTS_FROM_POLI`: when `TRUE`, RESE reads `parl_group` from POLI to assign people to parliaments. When `FALSE`, assigns sequentially (rows 1--100 to parliament 1, etc.).

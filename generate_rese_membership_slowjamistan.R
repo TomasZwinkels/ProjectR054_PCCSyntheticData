@@ -107,11 +107,14 @@ if (n_repl_per_term > 0L && has_replacements) {
     pid <- parl$parliament_id[p]
     term_end <- parl$leg_period_end[p]
 
-    # Get the dropout indices for this term (from female dropouts only,
-    # since this case only drops women)
-    dropped <- result_f$dropout_indices[[p]]
-    # Randomly pick which dropouts get replaced
-    replaced <- sample(dropped, n_repl_f + n_repl_m)
+    # Pick random dropouts to be replaced, separately by gender
+    replaced <- c()
+    if (n_repl_f > 0L && length(result_f$dropout_indices) >= p) {
+      replaced <- c(replaced, sample(result_f$dropout_indices[[p]], n_repl_f))
+    }
+    if (n_repl_m > 0L && length(result_m$dropout_indices) >= p) {
+      replaced <- c(replaced, sample(result_m$dropout_indices[[p]], n_repl_m))
+    }
 
     # Get replacement MPs for this term
     repl_this_term <- repl_poli[repl_poli$replacement_term == p, ]
