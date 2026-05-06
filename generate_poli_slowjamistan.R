@@ -12,8 +12,11 @@ setwd("/home/tomas/projects/ProjectR054_PCCSyntheticData")
 #   pct_female_by_group              - gender ratio per parliament group
 #   N_FEMALE_DROPOUTS                - number of women who drop out per term
 #   N_MALE_DROPOUTS                  - number of men who drop out per term
-#   N_REPLACEMENTS_FEMALE            - female replacements per term
-#   N_REPLACEMENTS_MALE              - male replacements per term
+#   N_F_REPLACED                     - female dropouts that get replaced
+#   N_M_REPLACED                     - male dropouts that get replaced
+#   N_REPLACEMENT_GENDER_F           - total female replacements
+#   N_REPLACEMENT_GENDER_M           - total male replacements
+#   N_MALE_DROPOUTS                  - number of men who drop out per term
 source("config.R")
 output_dir <- file.path(getwd(), "output", output_case)
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
@@ -115,8 +118,8 @@ if (GENERATE_PARL_ASSIGNMENTS) {
 }
 
 # Generate replacement MPs if configured
-n_repl_f <- if (!is.null(N_REPLACEMENTS_FEMALE)) N_REPLACEMENTS_FEMALE else 0L
-n_repl_m <- if (!is.null(N_REPLACEMENTS_MALE)) N_REPLACEMENTS_MALE else 0L
+n_repl_f <- if (!is.null(N_REPLACEMENT_GENDER_F)) N_REPLACEMENT_GENDER_F else 0L
+n_repl_m <- if (!is.null(N_REPLACEMENT_GENDER_M)) N_REPLACEMENT_GENDER_M else 0L
 n_repl_per_term <- n_repl_f + n_repl_m
 n_terms <- 3L
 

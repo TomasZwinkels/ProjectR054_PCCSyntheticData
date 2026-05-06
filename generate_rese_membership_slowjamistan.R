@@ -12,8 +12,11 @@ setwd("/home/tomas/projects/ProjectR054_PCCSyntheticData")
 #   pct_female_by_group              - gender ratio per parliament group
 #   N_FEMALE_DROPOUTS                - number of women who drop out per term
 #   N_MALE_DROPOUTS                  - number of men who drop out per term
-#   N_REPLACEMENTS_FEMALE            - female replacements per term
-#   N_REPLACEMENTS_MALE              - male replacements per term
+#   N_F_REPLACED                     - female dropouts that get replaced
+#   N_M_REPLACED                     - male dropouts that get replaced
+#   N_REPLACEMENT_GENDER_F           - total female replacements
+#   N_REPLACEMENT_GENDER_M           - total male replacements
+#   N_MALE_DROPOUTS                  - number of men who drop out per term
 source("config.R")
 output_dir <- file.path(getwd(), "output", output_case)
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
@@ -96,9 +99,9 @@ result_m <- apply_dropouts(df, parl, base_poli, "m", N_MALE_DROPOUTS)
 df <- result_m$df
 
 # Generate RESE entries for replacement MPs if configured
-n_repl_f <- if (!is.null(N_REPLACEMENTS_FEMALE)) N_REPLACEMENTS_FEMALE else 0L
-n_repl_m <- if (!is.null(N_REPLACEMENTS_MALE)) N_REPLACEMENTS_MALE else 0L
-n_repl_per_term <- n_repl_f + n_repl_m
+n_f_repl <- if (!is.null(N_F_REPLACED)) N_F_REPLACED else 0L
+n_m_repl <- if (!is.null(N_M_REPLACED)) N_M_REPLACED else 0L
+n_repl_per_term <- n_f_repl + n_m_repl
 
 if (n_repl_per_term > 0L && has_replacements) {
   repl_poli <- poli[(n_base + 1):nrow(poli), ]
@@ -109,16 +112,21 @@ if (n_repl_per_term > 0L && has_replacements) {
 
     # Pick random dropouts to be replaced, separately by gender
     replaced <- c()
-    if (n_repl_f > 0L && length(result_f$dropout_indices) >= p) {
-      replaced <- c(replaced, sample(result_f$dropout_indices[[p]], n_repl_f))
+    if (n_f_repl > 0L && length(result_f$dropout_indices) >= p) {
+      replaced <- c(replaced, sample(result_f$dropout_indices[[p]], n_f_repl))
     }
-    if (n_repl_m > 0L && length(result_m$dropout_indices) >= p) {
-      replaced <- c(replaced, sample(result_m$dropout_indices[[p]], n_repl_m))
+    if (n_m_repl > 0L && length(result_m$dropout_indices) >= p) {
+      replaced <- c(replaced, sample(result_m$dropout_indices[[p]], n_m_repl))
     }
 
     # Get replacement MPs for this term
     repl_this_term <- repl_poli[repl_poli$replacement_term == p, ]
     stopifnot(nrow(repl_this_term) == n_repl_per_term)
+
+    # Shuffle the replaced indices so that the assignment of replacement
+    # gender (f first, m second in repl_this_term) to specific dropouts
+    # is random rather than systematic
+    replaced <- sample(replaced)
 
     for (r in seq_len(n_repl_per_term)) {
       replaced_idx <- replaced[r]
@@ -146,9 +154,12 @@ if (n_repl_per_term > 0L && has_replacements) {
       df <- rbind(df, repl_row)
     }
   }
+  n_rg_f <- if (!is.null(N_REPLACEMENT_GENDER_F)) N_REPLACEMENT_GENDER_F else 0L
+  n_rg_m <- if (!is.null(N_REPLACEMENT_GENDER_M)) N_REPLACEMENT_GENDER_M else 0L
   message("Generated ", n_repl_per_term,
           " replacement RESE entries per term (",
-          n_repl_f, "f + ", n_repl_m, "m)")
+          n_f_repl, " f dropouts + ", n_m_repl, " m dropouts replaced; ",
+          n_rg_f, "f + ", n_rg_m, "m replacement MPs)")
 }
 
 out_file <- file.path(output_dir, "RESE_membership_slowjamistan.csv")

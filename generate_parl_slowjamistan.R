@@ -13,7 +13,11 @@ setwd("/home/tomas/projects/ProjectR054_PCCSyntheticData")
 #   pct_female_by_group              - gender ratio per parliament group
 #   N_FEMALE_DROPOUTS                - number of women who drop out per term
 #   N_MALE_DROPOUTS                  - number of men who drop out per term
-#   REPLACE_DROPOUTS                 - whether dropouts are replaced
+#   N_F_REPLACED                     - female dropouts that get replaced
+#   N_M_REPLACED                     - male dropouts that get replaced
+#   N_REPLACEMENT_GENDER_F           - total female replacements
+#   N_REPLACEMENT_GENDER_M           - total male replacements
+#   N_MALE_DROPOUTS                  - number of men who drop out per term
 
 source("config.R")
 output_dir <- file.path(getwd(), "output", output_case)
