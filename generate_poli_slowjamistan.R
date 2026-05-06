@@ -1,6 +1,6 @@
 set.seed(52001)
 
-setwd("/home/tomas/projects/pcc-synthetic-data")
+setwd("/home/tomas/projects/ProjectR054_PCCSyntheticData")
 # We generate different variants of synthetic data (cases) controlled by a
 # shared config file. Change the CASE variable in config.R to switch between
 # cases; all scripts read from the same file so settings stay in sync.
@@ -11,7 +11,9 @@ setwd("/home/tomas/projects/pcc-synthetic-data")
 #   USE_PARL_ASSIGNMENTS_FROM_POLI   - whether RESE reads parl_group from POLI
 #   pct_female_by_group              - gender ratio per parliament group
 #   N_FEMALE_DROPOUTS                - number of women who drop out per term
-#   REPLACE_DROPOUTS                 - whether dropouts are replaced
+#   N_MALE_DROPOUTS                  - number of men who drop out per term
+#   N_REPLACEMENTS_FEMALE            - female replacements per term
+#   N_REPLACEMENTS_MALE              - male replacements per term
 source("config.R")
 output_dir <- file.path(getwd(), "output", output_case)
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
@@ -110,6 +112,78 @@ df <- data.frame(
 )
 if (GENERATE_PARL_ASSIGNMENTS) {
   df$parl_group <- parl_group_vec
+}
+
+# Generate replacement MPs if configured
+n_repl_f <- if (!is.null(N_REPLACEMENTS_FEMALE)) N_REPLACEMENTS_FEMALE else 0L
+n_repl_m <- if (!is.null(N_REPLACEMENTS_MALE)) N_REPLACEMENTS_MALE else 0L
+n_repl_per_term <- n_repl_f + n_repl_m
+n_terms <- 3L
+
+if (n_repl_per_term > 0L) {
+  n_repl_total <- n_repl_per_term * n_terms
+  repl_first_raw <- sample(first_names, n_repl_total, replace = TRUE)
+  repl_last_raw <- sample(last_names, n_repl_total, replace = TRUE)
+  repl_birth_year <- as.integer(round(rnorm(n_repl_total, mean = 1975, sd = 10)))
+  repl_birth_month <- sample(1:12, n_repl_total, replace = TRUE)
+  repl_birth_day <- sample(1:28, n_repl_total, replace = TRUE)
+  repl_birth_raw <- as.Date(sprintf("%04d-%02d-%02d",
+    repl_birth_year, repl_birth_month, repl_birth_day))
+
+  repl_first <- clean_name(repl_first_raw)
+  repl_last <- clean_name(repl_last_raw)
+  repl_birth <- format_pcc_date(repl_birth_raw)
+  repl_month_abb <- tolower(format(repl_birth_raw, "%b"))
+  repl_day_pad <- sprintf("%02d", repl_birth_day)
+
+  # Build pers_id for replacements (must be unique across all MPs)
+  all_first <- c(first_name, repl_first)
+  all_last <- c(last_name, repl_last)
+  all_byear <- c(birth_year, repl_birth_year)
+  all_mabb <- c(birth_month_abb, repl_month_abb)
+  all_dpad <- c(birth_day_pad, repl_day_pad)
+
+  all_id_base <- sprintf("SJ_%s_%s_%s", all_last, all_first, all_byear)
+  all_id_month <- sprintf("SJ_%s_%s_%s%s", all_last, all_first, all_byear, all_mabb)
+  all_id_day <- sprintf("SJ_%s_%s_%s%s%s", all_last, all_first, all_byear, all_mabb, all_dpad)
+
+  all_base_key <- paste(all_last, all_first, all_byear)
+  all_base_dup <- duplicated(all_base_key) | duplicated(all_base_key, fromLast = TRUE)
+  all_month_key <- paste(all_last, all_first, all_byear, all_mabb)
+  all_month_dup <- duplicated(all_month_key) | duplicated(all_month_key, fromLast = TRUE)
+
+  all_pers_id <- all_id_base
+  all_pers_id[all_base_dup] <- all_id_month[all_base_dup]
+  all_pers_id[all_base_dup & all_month_dup] <- all_id_day[all_base_dup & all_month_dup]
+
+  # Update base MP pers_ids (may have changed due to new collisions)
+  df$pers_id <- all_pers_id[1:n]
+  repl_pers_id <- all_pers_id[(n + 1):(n + n_repl_total)]
+
+  repl_gender <- rep(
+    unlist(lapply(1:n_terms, function(t) {
+      c(rep("f", n_repl_f), rep("m", n_repl_m))
+    })),
+    length.out = n_repl_total
+  )
+  repl_term <- rep(1:n_terms, each = n_repl_per_term)
+
+  repl_df <- data.frame(
+    pers_id = repl_pers_id,
+    last_name = repl_last,
+    first_name = repl_first,
+    gender = repl_gender,
+    birth_date = repl_birth,
+    stringsAsFactors = FALSE,
+    check.names = FALSE
+  )
+  repl_df$replacement_term <- repl_term
+
+  df <- rbind(df, repl_df[, names(df)])
+  df$replacement_term <- c(rep(NA_integer_, n), repl_term)
+
+  message("Generated ", n_repl_total, " replacement MPs (",
+          n_repl_f, "f + ", n_repl_m, "m per term)")
 }
 
 stopifnot(!anyDuplicated(df$pers_id))

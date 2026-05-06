@@ -25,17 +25,27 @@ Each case writes to its own subfolder under `output/`.
 |--------------|------------------|-------------|
 | `"all_replaced"` | `case_all_replaced` | Baseline: 100 new MPs per parliament, 50/50 gender, sequential assignment |
 | `"all_replaced_simplegrowth"` | `case_all_replaced_simplegrowth` | 40% women in parliament 1, 50% in parliament 2, 60% in parliament 3 |
+| `"female_dropout_no_replacement"` | `case_female_dropout_no_replacement` | 25 women per term drop out at a random day mid-term, no replacements |
+| `"equal_dropout_no_replacement"` | `case_equal_dropout_no_replacement` | 25 women and 25 men per term drop out at a random day mid-term, no replacements |
+| `"female_dropout_partial_replacement"` | `case_female_dropout_partial_replacement` | 40 women drop out, 20 randomly replaced (10f + 10m), 20 unfilled |
 
 ### Settings derived per case
 
-| `CASE` | `GENERATE_PARL_ASSIGNMENTS` | `USE_PARL_ASSIGNMENTS_FROM_POLI` | `pct_female_by_group` |
-|--------|:--:|:--:|---|
-| `"all_replaced"` | `FALSE` | `FALSE` | n/a |
-| `"all_replaced_simplegrowth"` | `TRUE` | `TRUE` | `c(0.4, 0.5, 0.6)` |
+| `CASE` | `GENERATE_PARL_ASSIGNMENTS` | `USE_PARL_ASSIGNMENTS_FROM_POLI` | `pct_female_by_group` | `N_FEMALE_DROPOUTS` | `N_MALE_DROPOUTS` | `N_REPLACEMENTS_FEMALE` | `N_REPLACEMENTS_MALE` |
+|--------|:--:|:--:|---|:--:|:--:|:--:|:--:|
+| `"all_replaced"` | `FALSE` | `FALSE` | n/a | n/a | n/a | n/a | n/a |
+| `"all_replaced_simplegrowth"` | `TRUE` | `TRUE` | `c(0.4, 0.5, 0.6)` | n/a | n/a | n/a | n/a |
+| `"female_dropout_no_replacement"` | `FALSE` | `FALSE` | n/a | `25` | n/a | n/a | n/a |
+| `"equal_dropout_no_replacement"` | `FALSE` | `FALSE` | n/a | `25` | `25` | n/a | n/a |
+| `"female_dropout_partial_replacement"` | `FALSE` | `FALSE` | n/a | `40` | n/a | `10` | `10` |
 
 - `GENERATE_PARL_ASSIGNMENTS`: when `TRUE`, POLI gets a `parl_group` column (1/2/3) with gender counts per group matching `pct_female_by_group`.
 - `USE_PARL_ASSIGNMENTS_FROM_POLI`: when `TRUE`, RESE reads `parl_group` from POLI to assign people to parliaments. When `FALSE`, assigns sequentially (rows 1--100 to parliament 1, etc.).
 - `pct_female_by_group`: proportion of women in groups 1, 2, 3. Only used when `GENERATE_PARL_ASSIGNMENTS = TRUE`.
+- `N_FEMALE_DROPOUTS`: number of women per parliament term whose membership is truncated at a uniformly random day mid-term.
+- `N_MALE_DROPOUTS`: number of men per parliament term whose membership is truncated at a uniformly random day mid-term.
+- `N_REPLACEMENTS_FEMALE`: number of female replacement MPs entering mid-term per parliament. POLI generates these extra rows; RESE assigns them to randomly selected dropouts, starting the day after the dropout left.
+- `N_REPLACEMENTS_MALE`: number of male replacement MPs entering mid-term per parliament.
 
 ## POLI_slowjamistan
 

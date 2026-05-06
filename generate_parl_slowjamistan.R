@@ -1,6 +1,6 @@
 set.seed(52002)
 
-setwd("/home/tomas/projects/pcc-synthetic-data")
+setwd("/home/tomas/projects/ProjectR054_PCCSyntheticData")
 
 # We generate different variants of synthetic data (cases) controlled by a
 # shared config file. Change the CASE variable in config.R to switch between
@@ -12,6 +12,7 @@ setwd("/home/tomas/projects/pcc-synthetic-data")
 #   USE_PARL_ASSIGNMENTS_FROM_POLI   - whether RESE reads parl_group from POLI
 #   pct_female_by_group              - gender ratio per parliament group
 #   N_FEMALE_DROPOUTS                - number of women who drop out per term
+#   N_MALE_DROPOUTS                  - number of men who drop out per term
 #   REPLACE_DROPOUTS                 - whether dropouts are replaced
 
 source("config.R")
