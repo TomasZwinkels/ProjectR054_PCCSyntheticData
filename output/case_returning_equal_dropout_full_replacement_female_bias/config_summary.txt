@@ -1,4 +1,4 @@
-case: returning_equal_dropout_full_repl_female_bias
+case: case_all_replaced
 parl_size: 100
 initial_pct_female: 0.5
 dropout_rate_female: 0.6

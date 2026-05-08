@@ -1,0 +1,12 @@
+case: equal_dropout_full_replacement
+parl_size: 100
+initial_pct_female: 0.5
+dropout_rate_female: 0.6
+dropout_rate_male: 0.6
+replacement_rate: 1
+replacement_pct_female: 0.5
+survival_rate_core_female: 0
+survival_rate_core_male: 0
+survival_rate_repl_female: 0
+survival_rate_repl_male: 0
+new_entrant_pct_female: 0.5
