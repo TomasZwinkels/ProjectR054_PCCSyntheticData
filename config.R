@@ -1,110 +1,115 @@
 # === Synthetic data configuration ===
 # Set the case name here. All scripts source this file.
-CASE <- "equal_dropout_full_replacement_female_bias"
+CASE <- "returning_equal_dropout_full_repl_female_bias"
 
 # --- Case definitions ---
-# Replacement parameters explained:
-#   n_f_replaced / n_m_replaced:
-#     How many female/male dropouts get a replacement (must be <= dropouts)
-#   n_replacement_gender_f / n_replacement_gender_m:
-#     How many of the total replacements are female/male
-#   Constraint: n_f_replaced + n_m_replaced == n_replacement_gender_f + n_replacement_gender_m
+# All rates are proportions in [0, 1].
+#
+# Dropout: proportion of seated MPs of that gender who leave mid-term.
+# Replacement: fraction of all dropouts that get replaced, and gender of replacements.
+# Survival: per-MP Bernoulli probability of returning for the next term.
+#   "Core" = elected at start of term (includes returning MPs from previous term).
+#   "Replacement" = entered mid-term (by-election entrant).
+# New entrant gender: gender ratio of fresh election entrants filling empty seats.
 case_settings <- list(
+
   all_replaced = list(
     output_case = "case_all_replaced",
-    generate_parl_assignments = FALSE,
-    use_parl_assignments_from_poli = FALSE,
-    pct_female_by_group = NULL,
-    n_female_dropouts = NULL,
-    n_male_dropouts = NULL,
-    n_f_replaced = NULL,
-    n_m_replaced = NULL,
-    n_replacement_gender_f = NULL,
-    n_replacement_gender_m = NULL
+    parl_size = 100L,
+    initial_pct_female = 0.5,
+    dropout_rate_female = 0, dropout_rate_male = 0,
+    replacement_rate = 0, replacement_pct_female = 0.5,
+    survival_rate_core_female = 0, survival_rate_core_male = 0,
+    survival_rate_repl_female = 0, survival_rate_repl_male = 0,
+    new_entrant_pct_female = 0.5
   ),
-  all_replaced_simplegrowth = list(
-    output_case = "case_all_replaced_simplegrowth",
-    generate_parl_assignments = TRUE,
-    use_parl_assignments_from_poli = TRUE,
-    pct_female_by_group = c(0.4, 0.5, 0.6),
-    n_female_dropouts = NULL,
-    n_male_dropouts = NULL,
-    n_f_replaced = NULL,
-    n_m_replaced = NULL,
-    n_replacement_gender_f = NULL,
-    n_replacement_gender_m = NULL
-  ),
+
   female_dropout_no_replacement = list(
     output_case = "case_female_dropout_no_replacement",
-    generate_parl_assignments = FALSE,
-    use_parl_assignments_from_poli = FALSE,
-    pct_female_by_group = NULL,
-    n_female_dropouts = 25L,
-    n_male_dropouts = NULL,
-    n_f_replaced = NULL,
-    n_m_replaced = NULL,
-    n_replacement_gender_f = NULL,
-    n_replacement_gender_m = NULL
+    parl_size = 100L,
+    initial_pct_female = 0.5,
+    dropout_rate_female = 0.5, dropout_rate_male = 0,
+    replacement_rate = 0, replacement_pct_female = 0.5,
+    survival_rate_core_female = 0, survival_rate_core_male = 0,
+    survival_rate_repl_female = 0, survival_rate_repl_male = 0,
+    new_entrant_pct_female = 0.5
   ),
+
   equal_dropout_no_replacement = list(
     output_case = "case_equal_dropout_no_replacement",
-    generate_parl_assignments = FALSE,
-    use_parl_assignments_from_poli = FALSE,
-    pct_female_by_group = NULL,
-    n_female_dropouts = 25L,
-    n_male_dropouts = 25L,
-    n_f_replaced = NULL,
-    n_m_replaced = NULL,
-    n_replacement_gender_f = NULL,
-    n_replacement_gender_m = NULL
+    parl_size = 100L,
+    initial_pct_female = 0.5,
+    dropout_rate_female = 0.5, dropout_rate_male = 0.5,
+    replacement_rate = 0, replacement_pct_female = 0.5,
+    survival_rate_core_female = 0, survival_rate_core_male = 0,
+    survival_rate_repl_female = 0, survival_rate_repl_male = 0,
+    new_entrant_pct_female = 0.5
   ),
+
   female_dropout_partial_replacement = list(
     output_case = "case_female_dropout_partial_replacement",
-    generate_parl_assignments = FALSE,
-    use_parl_assignments_from_poli = FALSE,
-    pct_female_by_group = NULL,
-    n_female_dropouts = 40L,
-    n_male_dropouts = NULL,
-    n_f_replaced = 20L,
-    n_m_replaced = NULL,
-    n_replacement_gender_f = 10L,
-    n_replacement_gender_m = 10L
+    parl_size = 100L,
+    initial_pct_female = 0.5,
+    dropout_rate_female = 0.8, dropout_rate_male = 0,
+    replacement_rate = 0.5, replacement_pct_female = 0.5,
+    survival_rate_core_female = 0, survival_rate_core_male = 0,
+    survival_rate_repl_female = 0, survival_rate_repl_male = 0,
+    new_entrant_pct_female = 0.5
   ),
+
   equal_dropout_partial_replacement = list(
     output_case = "case_equal_dropout_partial_replacement",
-    generate_parl_assignments = FALSE,
-    use_parl_assignments_from_poli = FALSE,
-    pct_female_by_group = NULL,
-    n_female_dropouts = 30L,
-    n_male_dropouts = 30L,
-    n_f_replaced = 15L,
-    n_m_replaced = 15L,
-    n_replacement_gender_f = 15L,
-    n_replacement_gender_m = 15L
+    parl_size = 100L,
+    initial_pct_female = 0.5,
+    dropout_rate_female = 0.6, dropout_rate_male = 0.6,
+    replacement_rate = 0.5, replacement_pct_female = 0.5,
+    survival_rate_core_female = 0, survival_rate_core_male = 0,
+    survival_rate_repl_female = 0, survival_rate_repl_male = 0,
+    new_entrant_pct_female = 0.5
   ),
+
   equal_dropout_full_replacement = list(
     output_case = "case_equal_dropout_full_replacement",
-    generate_parl_assignments = FALSE,
-    use_parl_assignments_from_poli = FALSE,
-    pct_female_by_group = NULL,
-    n_female_dropouts = 30L,
-    n_male_dropouts = 30L,
-    n_f_replaced = 30L,
-    n_m_replaced = 30L,
-    n_replacement_gender_f = 30L,
-    n_replacement_gender_m = 30L
+    parl_size = 100L,
+    initial_pct_female = 0.5,
+    dropout_rate_female = 0.6, dropout_rate_male = 0.6,
+    replacement_rate = 1.0, replacement_pct_female = 0.5,
+    survival_rate_core_female = 0, survival_rate_core_male = 0,
+    survival_rate_repl_female = 0, survival_rate_repl_male = 0,
+    new_entrant_pct_female = 0.5
   ),
-  equal_dropout_full_replacement_female_bias = list(
+
+  equal_dropout_full_repl_female_bias = list(
     output_case = "case_equal_dropout_full_replacement_female_bias",
-    generate_parl_assignments = FALSE,
-    use_parl_assignments_from_poli = FALSE,
-    pct_female_by_group = NULL,
-    n_female_dropouts = 30L,
-    n_male_dropouts = 30L,
-    n_f_replaced = 30L,
-    n_m_replaced = 30L,
-    n_replacement_gender_f = 45L,
-    n_replacement_gender_m = 15L
+    parl_size = 100L,
+    initial_pct_female = 0.5,
+    dropout_rate_female = 0.6, dropout_rate_male = 0.6,
+    replacement_rate = 1.0, replacement_pct_female = 0.75,
+    survival_rate_core_female = 0, survival_rate_core_male = 0,
+    survival_rate_repl_female = 0, survival_rate_repl_male = 0,
+    new_entrant_pct_female = 0.5
+  ),
+
+  returning_equal_dropout_full_replacement = list(
+    output_case = "case_returning_equal_dropout_full_replacement",
+    parl_size = 100L,
+    initial_pct_female = 0.5,
+    dropout_rate_female = 0.2, dropout_rate_male = 0.2,
+    replacement_rate = 1.0, replacement_pct_female = 0.5,
+    survival_rate_core_female = 0.625, survival_rate_core_male = 0.625,
+    survival_rate_repl_female = 0.625, survival_rate_repl_male = 0.625,
+    new_entrant_pct_female = 0.5
+  ),
+
+  returning_equal_dropout_full_repl_female_bias = list(
+    output_case = "case_returning_equal_dropout_full_repl_female_bias",
+    parl_size = 100L,
+    initial_pct_female = 0.5,
+    dropout_rate_female = 0.6, dropout_rate_male = 0.6,
+    replacement_rate = 1.0, replacement_pct_female = 0.75,
+    survival_rate_core_female = 0.625, survival_rate_core_male = 0.625,
+    survival_rate_repl_female = 0.625, survival_rate_repl_male = 0.625,
+    new_entrant_pct_female = 0.5
   )
 )
 
@@ -115,48 +120,31 @@ if (!CASE %in% names(case_settings)) {
 }
 
 cfg <- case_settings[[CASE]]
-output_case                      <- cfg$output_case
-GENERATE_PARL_ASSIGNMENTS        <- cfg$generate_parl_assignments
-USE_PARL_ASSIGNMENTS_FROM_POLI   <- cfg$use_parl_assignments_from_poli
-pct_female_by_group              <- cfg$pct_female_by_group
-N_FEMALE_DROPOUTS                <- cfg$n_female_dropouts
-N_MALE_DROPOUTS                  <- cfg$n_male_dropouts
-N_F_REPLACED                     <- cfg$n_f_replaced
-N_M_REPLACED                     <- cfg$n_m_replaced
-N_REPLACEMENT_GENDER_F           <- cfg$n_replacement_gender_f
-N_REPLACEMENT_GENDER_M           <- cfg$n_replacement_gender_m
+PARL_SIZE                <- cfg$parl_size
+INITIAL_PCT_FEMALE       <- cfg$initial_pct_female
+DROPOUT_RATE_FEMALE      <- cfg$dropout_rate_female
+DROPOUT_RATE_MALE        <- cfg$dropout_rate_male
+REPLACEMENT_RATE         <- cfg$replacement_rate
+REPLACEMENT_PCT_FEMALE   <- cfg$replacement_pct_female
+SURVIVAL_RATE_CORE_F     <- cfg$survival_rate_core_female
+SURVIVAL_RATE_CORE_M     <- cfg$survival_rate_core_male
+SURVIVAL_RATE_REPL_F     <- cfg$survival_rate_repl_female
+SURVIVAL_RATE_REPL_M     <- cfg$survival_rate_repl_male
+NEW_ENTRANT_PCT_FEMALE   <- cfg$new_entrant_pct_female
+output_case              <- cfg$output_case
 
-# --- Validate replacement settings ---
-n_f_repl <- if (!is.null(N_F_REPLACED)) N_F_REPLACED else 0L
-n_m_repl <- if (!is.null(N_M_REPLACED)) N_M_REPLACED else 0L
-n_rg_f <- if (!is.null(N_REPLACEMENT_GENDER_F)) N_REPLACEMENT_GENDER_F else 0L
-n_rg_m <- if (!is.null(N_REPLACEMENT_GENDER_M)) N_REPLACEMENT_GENDER_M else 0L
-total_replaced <- n_f_repl + n_m_repl
-total_repl_gender <- n_rg_f + n_rg_m
-
-if (total_replaced != total_repl_gender) {
-  stop(
-    "Replacement config mismatch for CASE '", CASE, "':\n",
-    "  n_f_replaced + n_m_replaced = ", n_f_repl, " + ", n_m_repl,
-    " = ", total_replaced, "\n",
-    "  n_replacement_gender_f + n_replacement_gender_m = ", n_rg_f, " + ", n_rg_m,
-    " = ", total_repl_gender, "\n",
-    "These must be equal. The first pair controls how many dropouts of each\n",
-    "gender get replaced. The second pair controls the gender of the\n",
-    "replacement MPs. The totals must match because each replaced dropout\n",
-    "gets exactly one replacement."
-  )
-}
-
-n_fd <- if (!is.null(N_FEMALE_DROPOUTS)) N_FEMALE_DROPOUTS else 0L
-n_md <- if (!is.null(N_MALE_DROPOUTS)) N_MALE_DROPOUTS else 0L
-if (n_f_repl > n_fd) {
-  stop("n_f_replaced (", n_f_repl, ") exceeds n_female_dropouts (", n_fd,
-       "). Cannot replace more dropouts than exist.")
-}
-if (n_m_repl > n_md) {
-  stop("n_m_replaced (", n_m_repl, ") exceeds n_male_dropouts (", n_md,
-       "). Cannot replace more dropouts than exist.")
+# --- Validate rates ---
+rate_params <- c(
+  INITIAL_PCT_FEMALE, DROPOUT_RATE_FEMALE, DROPOUT_RATE_MALE,
+  REPLACEMENT_RATE, REPLACEMENT_PCT_FEMALE,
+  SURVIVAL_RATE_CORE_F, SURVIVAL_RATE_CORE_M,
+  SURVIVAL_RATE_REPL_F, SURVIVAL_RATE_REPL_M,
+  NEW_ENTRANT_PCT_FEMALE
+)
+if (any(rate_params < 0 | rate_params > 1)) {
+  bad <- which(rate_params < 0 | rate_params > 1)
+  stop("All rate parameters must be in [0, 1]. Check config for CASE '",
+       CASE, "'.")
 }
 
 message("Config: CASE = '", CASE, "' -> output/", output_case)

@@ -1,31 +1,12 @@
 set.seed(52002)
 
 setwd("/home/tomas/projects/ProjectR054_PCCSyntheticData")
-
-# We generate different variants of synthetic data (cases) controlled by a
-# shared config file. Change the CASE variable in config.R to switch between
-# cases; all scripts read from the same file so settings stay in sync.
-# Variables set by config.R:
-#   CASE                             - which case to generate
-#   output_case                      - output subfolder name
-#   GENERATE_PARL_ASSIGNMENTS        - whether POLI gets a parl_group column
-#   USE_PARL_ASSIGNMENTS_FROM_POLI   - whether RESE reads parl_group from POLI
-#   pct_female_by_group              - gender ratio per parliament group
-#   N_FEMALE_DROPOUTS                - number of women who drop out per term
-#   N_MALE_DROPOUTS                  - number of men who drop out per term
-#   N_F_REPLACED                     - female dropouts that get replaced
-#   N_M_REPLACED                     - male dropouts that get replaced
-#   N_REPLACEMENT_GENDER_F           - total female replacements
-#   N_REPLACEMENT_GENDER_M           - total male replacements
-#   N_MALE_DROPOUTS                  - number of men who drop out per term
-
+# Central config controls all settings. See config.R for case definitions.
 source("config.R")
+source("R054_functions.R")
+
 output_dir <- file.path(getwd(), "output", output_case)
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
-
-format_pcc_date <- function(x) {
-  paste0(format(x, "%d"), tolower(format(x, "%b")), format(x, "%Y"))
-}
 
 assembly_name <- "Supreme Assembly"
 assembly_abb <- "SA"
@@ -36,7 +17,7 @@ n_parl <- 3L
 leg_period_start_raw <- as.Date(c("2010-01-15", "2014-01-15", "2018-01-15"))
 leg_period_end_raw <- as.Date(c("2014-01-14", "2018-01-14", "2022-01-14"))
 leg_period <- 1:n_parl
-parliament_size <- c(100L, 100L, 100L)
+parliament_size <- rep(PARL_SIZE, n_parl)
 
 parliament_id <- sprintf("%s_%s-%s_%s",
   country_abb, level, assembly_abb,
@@ -73,8 +54,5 @@ write.table(
   quote = TRUE,
   na = ""
 )
-
-writeLines(paste0("SyntheticExport_", format(Sys.time(), "%Y-%m-%d_%H-%M-%S")),
-           file.path(output_dir, "dataversion.txt"))
 
 message("Wrote ", nrow(df), " synthetic PARL rows to ", out_file)
